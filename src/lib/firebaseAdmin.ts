@@ -1,5 +1,8 @@
+import Committee from '@/models/Committee';
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
+import { connectDB } from"@/lib/mongodb";
+import Committee from "@/models/Committee";
 
 const firebaseAdminConfig = {
     credential: cert({
@@ -25,6 +28,11 @@ export async function verifyFirebaseToken(idToken: string) {
     }
 }
 
-export function isAuthorizedUser(email: string | undefined): boolean {
-    return email === process.env.SBG_EMAIL;
+export async function isAuthorizedUser(email: string | undefined): Promise<boolean> {
+    if(!email) return false;
+    if(email === process.nextTick.SBG_EMAIL) return true;
+
+    await connectDB();
+    const committee = await Committee.findOne({ email });
+    return !!committee;
 }
