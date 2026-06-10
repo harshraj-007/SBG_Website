@@ -23,6 +23,7 @@ export default function AddEvent() {
     const [website, setWebsite] = useState("");
     const [hostEmail, setHostEmail] = useState("");
     const [eventPictures, setEventPictures] = useState("");
+    const [isPublic, setIsPublic] = useState(true);
     const [user, setUser] = useState(auth.currentUser);
     const [authLoading, setAuthLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
@@ -92,6 +93,7 @@ export default function AddEvent() {
                 website: website || null,
                 hostEmail,
                 eventPictures,
+                isPublic,
             };
 
             const response = await fetch("/api/events", {
@@ -190,6 +192,15 @@ export default function AddEvent() {
                         <div>
                             <Label htmlFor="eventPictures">Event Pictures (Optional) (Google Drive Folder Link)</Label>
                             <Input id="eventPictures" type="url" value={eventPictures} onChange={(e) => setEventPictures(e.target.value)} placeholder="https://drive.google.com/folderview?id=..." />
+                        </div>
+                        <div className ="flex items-center gap-2">
+                            <input
+                                id ="isPublic"
+                                type="checkbox"
+                                checked = {isPublic}
+                                onChange = {(e) => setIsPublic(e.target.checked)}
+                            />
+                            <Label htmlFor = "isPublic"> Show this event on public calender</Label>
                         </div>
                         <Button type="submit" className="w-full" disabled={submitting}>
                             {submitting ? "Adding Event..." : "Add Event"}

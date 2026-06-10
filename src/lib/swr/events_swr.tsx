@@ -12,6 +12,8 @@ export type Event = {
     website: string | null;
     hostEmail: string;
     eventPictures: string;
+    isPublic: boolean;
+
 }
 
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
@@ -20,7 +22,9 @@ export function useEvents() {
     const { data, error } = useSWR('/api/events', fetcher);
     return {
         events: data
-            ? data.map((event: Event) => ({
+            ? data
+            .filter((event: Event)=>event.isPublic)
+            .map((event: Event) => ({
                 ...event,
                 startDate: new Date(event.startDate),
                 endDate: new Date(event.endDate),
