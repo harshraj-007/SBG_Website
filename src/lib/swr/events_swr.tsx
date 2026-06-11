@@ -1,6 +1,8 @@
 import useSWR, { mutate } from 'swr';
+import { getCurrentUserToken } from '@/lib/auth';
 
 export type Event = {
+    _id: string;
     eventName: string;
     startDate: string;
     endDate: string;
@@ -13,18 +15,21 @@ export type Event = {
     hostEmail: string;
     eventPictures: string;
     isPublic: boolean;
-
+    committeeId?: string;
 }
 
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
+const fetchWithAuth = async (url: string) => {
+    const token = await getCurrentUserToken();
+    const headers: HeadersInit = {};
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    return fetch(url, { headers }).then(res => res.json());
+};
 
 export function useEvents() {
-    const { data, error } = useSWR('/api/events', fetcher);
+    const { data, error } = useSWR('/api/events', fetchWithAuth);
     return {
         events: data
-            ? data
-            .filter((event: Event)=>event.isPublic)
-            .map((event: Event) => ({
+            ? data.map((event: Event) => ({
                 ...event,
                 startDate: new Date(event.startDate),
                 endDate: new Date(event.endDate),
@@ -39,13 +44,8 @@ export async function deleteEvent(eventId: string, idToken: string) {
     try {
         const response = await fetch('/api/events', {
             method: 'DELETE',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                eventId,
-                idToken,
-            }),
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ eventId, idToken }),
         });
 
         if (!response.ok) {
@@ -54,7 +54,6 @@ export async function deleteEvent(eventId: string, idToken: string) {
         }
 
         mutate('/api/events');
-
         return await response.json();
     } catch (error) {
         throw error;
