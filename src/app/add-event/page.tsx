@@ -39,10 +39,10 @@ export default function AddEvent() {
     }, []);
 
     useEffect(() => {
-        if (user && user.email !== process.env.SBG_EMAIL) {
+        if (!authLoading && !user) {
             router.push("/");
         }
-    }, [user, router]);
+    }, [user, authLoading, router]);
 
     if (authLoading) {
         return (
