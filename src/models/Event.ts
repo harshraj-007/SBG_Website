@@ -13,6 +13,7 @@ export interface IEvent extends Document {
     hostEmail: string;
     eventPictures?: string;
     isPublic: boolean;
+    committeeId?: mongoose.Types.ObjectId;
 }
 
 const EventSchema: Schema = new Schema({
@@ -28,6 +29,13 @@ const EventSchema: Schema = new Schema({
     hostEmail: { type: String, required: true, validate: { validator: (v: string) => /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/.test(v), message: "Invalid email format.", }, },
     eventPictures: { type: String, validate: { validator: (v: string) => v === "" || /^https?:\/\/drive\.google\.com/.test(v), message: "eventPictures must be a Google Drive link.", },},
     isPublic: { type: Boolean, default: true},
+    committeeId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Committee",
+        required: function(this: any){
+            return !this.isPublic;
+        },
+    },
 }, { 
     timestamps: true 
 });
