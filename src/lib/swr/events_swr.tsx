@@ -1,5 +1,6 @@
 import useSWR, { mutate } from 'swr';
 import { getCurrentUserToken } from '@/lib/auth';
+import { fetchJson } from './fetcher';
 
 export type Event = {
     _id: string;
@@ -22,7 +23,7 @@ const fetchWithAuth = async (url: string) => {
     const token = await getCurrentUserToken();
     const headers: HeadersInit = {};
     if (token) headers['Authorization'] = `Bearer ${token}`;
-    return fetch(url, { headers }).then(res => res.json());
+    return fetchJson(url, { headers });
 };
 
 export function useEvents() {

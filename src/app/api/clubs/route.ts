@@ -10,7 +10,10 @@ export async function GET() {
 
         return NextResponse.json(clubs);
     } catch (error) {
-        return NextResponse.json({ message: 'Error fetching clubs', error }, { status: 500 });
+        return NextResponse.json(
+            { message: 'Error fetching clubs', error: error instanceof Error ? error.message : 'Unknown error' },
+            { status: 500 }
+        );
     }
 }
 

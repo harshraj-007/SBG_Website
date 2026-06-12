@@ -50,7 +50,14 @@ export function HeroSection() {
                     <div className="flex flex-1 justify-center lg:justify-end">
                         <div className="relative h-[300px] w-[500px] max-sm:w-[350px] flex justify-center items-center">
                             <div className="absolute inset-0 rounded-full bg-theme-red opacity-10 blur-[50px]"></div>
-                            <Image src="/dau.png" alt="SBG" width={500} height={500} className="" priority />
+                            <Image
+                                src="/dau.png"
+                                alt="SBG"
+                                width={500}
+                                height={500}
+                                className="h-auto w-full max-w-[500px]"
+                                priority
+                            />
                         </div>
                     </div>
                 </div>

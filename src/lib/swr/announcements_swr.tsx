@@ -1,4 +1,5 @@
 import useSWR, { mutate } from 'swr';
+import { fetchJson } from './fetcher';
 
 type Announcement = {
     _id: string;
@@ -12,7 +13,7 @@ type Announcement = {
     updatedAt: string;
 }
 
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
+const fetcher = (url: string) => fetchJson(url);
 
 export function useAnnouncements() {
     const { data, error } = useSWR('/api/announcements', fetcher);

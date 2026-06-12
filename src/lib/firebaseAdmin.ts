@@ -1,23 +1,33 @@
-import Committee from '@/models/Committee';
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import { connectDB } from"@/lib/mongodb";
+import { connectDB } from "@/lib/mongodb";
 import Committee from "@/models/Committee";
 
-const firebaseAdminConfig = {
-    credential: cert({
-        projectId: process.env.FIREBASE_PROJECT_ID,
-        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-        privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
-    }),
-};
+function getAdminAuth() {
+    const projectId = process.env.FIREBASE_PROJECT_ID;
+    const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+    const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
 
-const app = !getApps().length ? initializeApp(firebaseAdminConfig) : getApps()[0];
-export const adminAuth = getAuth(app);
+    if (!projectId || !clientEmail || !privateKey) {
+        throw new Error("Please define FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, and FIREBASE_PRIVATE_KEY.");
+    }
+
+    const app = getApps().length
+        ? getApps()[0]
+        : initializeApp({
+            credential: cert({
+                projectId,
+                clientEmail,
+                privateKey,
+            }),
+        });
+
+    return getAuth(app);
+}
 
 export async function verifyFirebaseToken(idToken: string) {
     try {
-        const decodedToken = await adminAuth.verifyIdToken(idToken);
+        const decodedToken = await getAdminAuth().verifyIdToken(idToken);
         return {
             uid: decodedToken.uid,
             email: decodedToken.email,
@@ -29,8 +39,8 @@ export async function verifyFirebaseToken(idToken: string) {
 }
 
 export async function isAuthorizedUser(email: string | undefined): Promise<boolean> {
-    if(!email) return false;
-    if(email === process.nextTick.SBG_EMAIL) return true;
+    if (!email) return false;
+    if (email === process.env.SBG_EMAIL) return true;
 
     await connectDB();
     const committee = await Committee.findOne({ email });

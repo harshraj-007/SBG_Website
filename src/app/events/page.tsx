@@ -96,7 +96,7 @@ export default function EventsPage() {
         alert("Failed to load events");
     }
 
-    if (!mounted || isLoading) {
+    if (!mounted || isLoading || !events) {
         return null;
     }
 
